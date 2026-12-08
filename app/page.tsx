@@ -290,15 +290,21 @@ The SDK returned successfully but with unexpected data format.
       try {
         console.log("Requesting access grant for first PoP credential:", firstCredential.id);
 
-        // Request access grant for first credential only
+        // Request access grant for first credential only.
+        // With @idos-network/client v4, requestAccessGrant shares a
+        // preliminary copy of the credential (via the node's
+        // `share_preliminary_credential` action) and returns that copy's
+        // identifiers; the access grant points at the shared copy, not at
+        // the original credential.
         const accessGrant = await idOSClient.requestAccessGrant(firstCredential.id, {
           consumerEncryptionPublicKey,
           consumerAuthPublicKey,
         });
 
-        // Verify on backend - pass the credential ID so backend can find the grant
+        // Verify on backend - pass the shared copy's ID so the backend can
+        // find the access grant and the shared credential content
         const response = await fetch(
-          `/api/verify-credential/${idOSClient.user.id}?dataId=${firstCredential.id}`
+          `/api/verify-credential/${idOSClient.user.id}?dataId=${accessGrant.copy_id}`
         );
         const result = await response.json();
 
@@ -315,7 +321,7 @@ Location: Step 3 - Verify Credential
 API Endpoint: /api/verify-credential/${idOSClient.user.id}
 Parameters:
   - userId: ${idOSClient.user.id}
-  - dataId: ${firstCredential.id}
+  - dataId: ${accessGrant.copy_id} (shared copy of credential ${firstCredential.id})
 
 Error Message: ${result.error}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -20,27 +20,29 @@ export async function GET(
     // Initialize the consumer SDK with your backend keys
     const consumer = await getIdOSConsumer();
 
-    // Get access grants for this user, filtering by data_id (credential ID)
-    let result;
+    // Get the access grants for the shared credential copy.
+    // With @idos-network/consumer v4, getAccessGrants() no longer accepts a
+    // data_id filter; the dedicated getAccessGrantsForCredential() lookup is
+    // the replacement. Keep the user scoping by only accepting grants owned
+    // by the user in the route path.
+    let grants;
     try {
-      result = await consumer.getAccessGrants({
-        user_id: userId,
-        data_id: dataId, // Filter grants by the credential/data ID
-      });
+      const grantsForCredential = await consumer.getAccessGrantsForCredential(dataId);
+      grants = grantsForCredential?.filter(
+        (grant) => grant.ag_owner_user_id === userId
+      );
     } catch (sdkError: any) {
       const errorDetails = `
 idOS Consumer SDK Error
-Method: consumer.getAccessGrants()
+Method: consumer.getAccessGrantsForCredential()
 Parameters: { user_id: "${userId}", data_id: "${dataId}" }
 Error: ${sdkError.message}
 Stack: ${sdkError.stack}
       `.trim();
 
       console.error("[Backend API] idOS Consumer SDK Error:", errorDetails);
-      throw new Error(`idOS Consumer SDK getAccessGrants() failed: ${sdkError.message}`);
+      throw new Error(`idOS Consumer SDK getAccessGrantsForCredential() failed: ${sdkError.message}`);
     }
-
-    const grants = result?.grants;
 
     if (!grants || grants.length === 0) {
       return Response.json(
@@ -98,7 +100,7 @@ Stack: ${sdkError.stack}
 
     if (isArrayAccessError) {
       console.error("[Backend API: verify-credential] Detected undefined array access error:", error);
-      console.error("[Backend API: verify-credential] This likely means consumer.getAccessGrants returned undefined or malformed data");
+      console.error("[Backend API: verify-credential] This likely means consumer.getAccessGrantsForCredential returned undefined or malformed data");
     } else {
       console.error("[Backend API: verify-credential] Error:", error);
     }

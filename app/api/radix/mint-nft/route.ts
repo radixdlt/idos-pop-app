@@ -92,8 +92,21 @@ export async function POST(request: NextRequest) {
       manifest,
     });
 
-    // Record the claim in database (using credentialId as NFT ID)
-    await recordClaim(userId, idosCredentialId, radixAddress, evmAddress);
+    // The badge has been issued on-chain at this point, so the mint itself
+    // has succeeded. Recording the claim is bookkeeping: if it fails, the
+    // user must NOT be told the mint failed (they already hold the badge).
+    // Log the failure distinctly so it can be reconciled later, and still
+    // return the successful mint result.
+    try {
+      // Record the claim in database (using credentialId as NFT ID)
+      await recordClaim(userId, idosCredentialId, radixAddress, evmAddress);
+    } catch (recordError) {
+      console.error(
+        '[MintNFT] NFT minted but failed to record claim:',
+        recordError,
+        { transactionId, userId, idosCredentialId, radixAddress }
+      );
+    }
 
     // Mark session as minted to prevent double minting
     sessionStore.markAsMinted(radixAddress);

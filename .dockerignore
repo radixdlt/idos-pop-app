@@ -1,0 +1,4 @@
+# The idOS SDK is consumed from the published npm packages
+# (@idos-network/client, @idos-network/consumer, @idos-network/utils),
+# so the legacy vendored copy must not enter the Docker build context.
+vendor
