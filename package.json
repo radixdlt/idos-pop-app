@@ -11,9 +11,9 @@
     "db:migrate": "bash scripts/migrate-db.sh"
   },
   "dependencies": {
-    "@idos-network/client": "file:./vendor/idos-sdk-js/packages/client",
-    "@idos-network/consumer": "file:./vendor/idos-sdk-js/packages/consumer",
-    "@idos-network/utils": "file:./vendor/idos-sdk-js/packages/utils",
+    "@idos-network/client": "4.0.0",
+    "@idos-network/consumer": "4.0.0",
+    "@idos-network/utils": "3.1.0",
     "@radix-ui/react-dialog": "^1.1.4",
     "@radix-ui/react-dropdown-menu": "^2.1.4",
     "@radix-ui/react-slot": "^1.1.1",
